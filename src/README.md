@@ -8,6 +8,7 @@ A super simple website application that allows students to view and sign up for 
 - Filter activities by difficulty level
 - Switch between light and dark themes
 - Sign up for activities
+- Share activities with friends via WhatsApp, Facebook, email, or a copied link
 
 ## Development Guide
 

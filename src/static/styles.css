@@ -231,6 +231,48 @@ section h3 {
   justify-content: center;
 }
 
+.activity-share {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.social-share-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background-color: var(--background);
+  color: var(--text-primary);
+  font-size: 0.72rem;
+  text-decoration: none;
+}
+
+.social-share-button:hover {
+  background-color: var(--primary-light);
+  color: #ffffff;
+}
+
+.shared-activity-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background-color: var(--background);
+}
+
 /* Activity Tag */
 .activity-tag {
   position: absolute;
