@@ -2,6 +2,15 @@ document.addEventListener("DOMContentLoaded", () => {
   // DOM elements
   const activitiesList = document.getElementById("activities-list");
   const messageDiv = document.getElementById("message");
+  const sharedActivityNotice = document.getElementById(
+    "shared-activity-notice"
+  );
+  const sharedActivityNameElement = document.getElementById(
+    "shared-activity-name"
+  );
+  const showAllActivitiesButton = document.getElementById(
+    "show-all-activities"
+  );
   const registrationModal = document.getElementById("registration-modal");
   const modalActivityName = document.getElementById("modal-activity-name");
   const signupForm = document.getElementById("signup-form");
@@ -43,6 +52,8 @@ document.addEventListener("DOMContentLoaded", () => {
   let searchQuery = "";
   let currentDay = "";
   let currentTimeRange = "";
+  const initialUrl = new URL(window.location.href);
+  let sharedActivityName = initialUrl.searchParams.get("activity");
 
   // Authentication state
   let currentUser = null;
@@ -436,6 +447,15 @@ document.addEventListener("DOMContentLoaded", () => {
   function displayFilteredActivities() {
     // Clear the activities list
     activitiesList.innerHTML = "";
+    const hasSharedActivity =
+      sharedActivityName !== null &&
+      Object.prototype.hasOwnProperty.call(allActivities, sharedActivityName);
+    sharedActivityNotice.classList.toggle("hidden", !hasSharedActivity);
+    if (hasSharedActivity) {
+      sharedActivityNameElement.textContent = sharedActivityName;
+      renderActivityCard(sharedActivityName, allActivities[sharedActivityName]);
+      return;
+    }
 
     // Apply client-side filtering - this handles category filter and search, plus weekend filter
     let filteredActivities = {};
@@ -611,6 +631,65 @@ document.addEventListener("DOMContentLoaded", () => {
       </div>
     `;
 
+    const shareUrl = new URL(window.location.href);
+    shareUrl.searchParams.set("activity", name);
+    const activityUrl = shareUrl.toString();
+    const shareText = `Check out ${name} at Mergington High School!`;
+    const shareControls = document.createElement("div");
+    shareControls.className = "activity-share";
+
+    const shareLabel = document.createElement("span");
+    shareLabel.textContent = "Share:";
+    shareControls.appendChild(shareLabel);
+
+    const shareLinks = [
+      {
+        label: "WhatsApp",
+        url: `https://wa.me/?text=${encodeURIComponent(
+          `${shareText} ${activityUrl}`
+        )}`,
+      },
+      {
+        label: "Facebook",
+        url: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+          activityUrl
+        )}&quote=${encodeURIComponent(shareText)}`,
+      },
+      {
+        label: "Email",
+        url: `mailto:?subject=${encodeURIComponent(
+          shareText
+        )}&body=${encodeURIComponent(`${shareText}\n${activityUrl}`)}`,
+      },
+    ];
+
+    shareLinks.forEach(({ label, url }) => {
+      const link = document.createElement("a");
+      link.className = "social-share-button";
+      link.href = url;
+      link.textContent = label;
+      link.setAttribute("aria-label", `Share ${name} via ${label}`);
+      if (!url.startsWith("mailto:")) {
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      }
+      shareControls.appendChild(link);
+    });
+
+    const copyLinkButton = document.createElement("button");
+    copyLinkButton.className = "social-share-button";
+    copyLinkButton.type = "button";
+    copyLinkButton.textContent = "Copy link";
+    copyLinkButton.setAttribute("aria-label", `Copy a link to ${name}`);
+    copyLinkButton.addEventListener("click", () =>
+      copyActivityLink(activityUrl)
+    );
+    shareControls.appendChild(copyLinkButton);
+    activityCard.insertBefore(
+      shareControls,
+      activityCard.querySelector(".activity-card-actions")
+    );
+
     // Add click handlers for delete buttons
     const deleteButtons = activityCard.querySelectorAll(".delete-participant");
     deleteButtons.forEach((button) => {
@@ -629,6 +708,52 @@ document.addEventListener("DOMContentLoaded", () => {
 
     activitiesList.appendChild(activityCard);
   }
+
+  async function copyActivityLink(url) {
+    let copied = false;
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(url);
+        copied = true;
+      } catch (error) {
+        console.warn("Clipboard API unavailable; trying the fallback:", error);
+      }
+    }
+
+    if (!copied) {
+      const temporaryInput = document.createElement("textarea");
+      temporaryInput.value = url;
+      temporaryInput.setAttribute("readonly", "");
+      temporaryInput.style.position = "fixed";
+      temporaryInput.style.opacity = "0";
+      try {
+        document.body.appendChild(temporaryInput);
+        temporaryInput.select();
+        copied = document.execCommand("copy");
+      } catch (error) {
+        console.error("Error using clipboard fallback:", error);
+      } finally {
+        temporaryInput.remove();
+      }
+    }
+
+    if (copied) {
+      showMessage("Activity link copied to clipboard.", "success");
+    } else {
+      showMessage(
+        "Could not copy the link. Please use one of the sharing buttons.",
+        "error"
+      );
+    }
+  }
+
+  showAllActivitiesButton.addEventListener("click", () => {
+    sharedActivityName = null;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("activity");
+    window.history.replaceState(null, "", url);
+    displayFilteredActivities();
+  });
 
   // Event listeners for search and filter
   searchInput.addEventListener("input", (event) => {
