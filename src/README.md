@@ -6,6 +6,7 @@ A super simple website application that allows students to view and sign up for 
 
 - View all available extracurricular activities
 - Filter activities by difficulty level
+- Switch between light and dark themes
 - Sign up for activities
 
 ## Development Guide

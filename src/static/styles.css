@@ -1,10 +1,14 @@
 /* Color palette */
 :root {
+  color-scheme: light;
+
   /* Primary colors */
   --primary: #1a237e;
   --primary-light: #534bae;
   --primary-dark: #000051;
   --primary-text: #ffffff;
+  --primary-action: var(--primary);
+  --primary-action-text: var(--primary-text);
 
   /* Secondary colors */
   --secondary: #ff6f00;
@@ -20,6 +24,11 @@
   --border: #e0e0e0;
   --border-light: #f0f0f0;
   --border-focus: #d0d0d0;
+  --input-background: #ffffff;
+  --modal-overlay: rgba(0, 0, 0, 0.5);
+  --cancel-background: #f1f1f1;
+  --cancel-text: #333333;
+  --confirm-background: #dc3545;
 
   /* Feedback colors */
   --success: #2e7d32;
@@ -30,6 +39,38 @@
   --error-light: #ffebee;
   --info: #0c5460;
   --info-light: #d1ecf1;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --primary: #b3bfff;
+  --primary-light: #5669be;
+  --primary-dark: #202952;
+  --primary-action: #33427f;
+  --primary-action-text: #ffffff;
+
+  --secondary: #b85b00;
+  --secondary-dark: #813f00;
+
+  --background: #15171e;
+  --surface: #20232b;
+  --text-primary: #eef0f6;
+  --text-secondary: #b6bdc9;
+  --border: #444a56;
+  --border-light: #343a45;
+  --border-focus: #5b6473;
+  --input-background: #2a2f39;
+  --modal-overlay: rgba(0, 0, 0, 0.7);
+  --cancel-background: #3a404b;
+  --cancel-text: #eef0f6;
+  --confirm-background: #b52e3c;
+
+  --success-light: #203d29;
+  --warning-light: #493817;
+  --error-light: #46272d;
+  --info: #8bd8e8;
+  --info-light: #163941;
 }
 
 * {
@@ -54,7 +95,7 @@ header {
   text-align: center;
   padding: 12px 0;
   margin-bottom: 15px;
-  background-color: var(--primary);
+  background-color: var(--primary-action);
   color: var(--primary-text);
   border-radius: 5px;
   box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16);
@@ -288,8 +329,8 @@ section h3 {
 }
 
 button {
-  background-color: var(--primary);
-  color: white;
+  background-color: var(--primary-action);
+  color: var(--primary-action-text);
   border: none;
   padding: 6px 12px;
   font-size: 0.85rem;
@@ -402,7 +443,7 @@ button {
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: var(--modal-overlay);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -489,6 +530,8 @@ footer {
   padding: 6px 10px;
   border: 1px solid var(--border);
   border-right: none;
+  background-color: var(--input-background);
+  color: var(--text-primary);
   border-radius: 20px 0 0 20px;
   font-size: 0.85rem;
   transition: all 0.3s ease;
@@ -504,8 +547,8 @@ footer {
   width: 36px;
   height: 100%; /* Make button match input height */
   min-height: 32px; /* Ensure minimum clickable area */
-  background: var(--primary);
-  color: white;
+  background: var(--primary-action);
+  color: var(--primary-action-text);
   border: none;
   border-radius: 0 20px 20px 0;
   cursor: pointer;
@@ -564,7 +607,7 @@ footer {
 .difficulty-filter.active,
 .day-filter.active,
 .time-filter.active {
-  background-color: var(--primary);
+  background-color: var(--primary-action);
   color: white;
   border-color: var(--primary-dark);
 }
@@ -621,11 +664,27 @@ footer {
   position: absolute;
   top: 10px;
   right: 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 #user-status {
   display: flex;
   align-items: center;
+}
+
+.theme-toggle {
+  background-color: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 20px;
+  color: var(--primary-text);
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+
+.theme-toggle:hover {
+  background-color: rgba(255, 255, 255, 0.3);
 }
 
 #user-info {
@@ -667,4 +726,25 @@ footer {
 
 #logout-button:hover {
   background-color: rgba(255, 255, 255, 0.3);
+}
+
+.cancel-btn {
+  background-color: var(--cancel-background);
+  color: var(--cancel-text);
+}
+
+.confirm-btn {
+  background-color: var(--confirm-background);
+  color: #ffffff;
+}
+
+@media (max-width: 480px) {
+  header {
+    padding-top: 48px;
+  }
+
+  #user-controls {
+    top: 8px;
+    right: 8px;
+  }
 }
